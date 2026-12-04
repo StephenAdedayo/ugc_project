@@ -1,0 +1,21 @@
+import { NextFunction, Request, Response } from "express";
+import * as Sentry from "@sentry/node";
+
+
+
+export const protect = async (req:Request, res:Response, next:NextFunction) => {
+
+    try {
+        const {userId} = req.auth()
+
+        if(!userId) return res.status(401).json({success:false, message : "Not authorized"})
+
+        next()
+    } catch (error:any) {
+        console.log(error.message);
+        Sentry.captureException(error)
+        res.status(500).json({success:false, message:error.code || error.message})
+        
+    }
+
+}
