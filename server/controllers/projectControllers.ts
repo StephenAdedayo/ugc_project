@@ -219,7 +219,7 @@ export const createVideo = async (req: Request, res: Response) => {
         where: { id: userId },
         data: {
           credits: {
-            decrement: 5,
+            decrement: 10,
           },
         },
       })
@@ -249,7 +249,7 @@ export const createVideo = async (req: Request, res: Response) => {
 
     const prompt = `make the person showcase the product which is ${project.productName} ${project.productDescription && `and Product Description: ${project.productDescription}`}`;
 
-    const model = "gemini-omni-1.2-flash";
+    const model = "veo-3.1-generate-preview";
     // veo-3.1-generate-preview
 
     if(!project.generatedImage){
@@ -260,13 +260,15 @@ export const createVideo = async (req: Request, res: Response) => {
 
     const imageBytes : any = Buffer.from(image.data)
 
-    let operation:any = ai.models.generateVideos({
+    let operation:any = await ai.models.generateVideos({
         model,
-        prompt,
-        image : {
+        source: {
+    prompt,
+image : {
             imageBytes : imageBytes.toString("base64"),
             mimeType : 'image/png'
-        },
+        },  },
+        
         config : {
             aspectRatio : project?.aspectRatio || "9:16",
             numberOfVideos : 1,
